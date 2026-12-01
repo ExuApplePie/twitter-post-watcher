@@ -1,0 +1,30 @@
+{
+  "failureAlertThreshold": 5,
+  "pollIntervalSec": 240,
+  "ignoreRetweets": true,
+  "ignoreReplies": false,
+  "wholeWord": true,
+  "accounts": [
+    {
+      "handle": "example_account",
+      "keywords": [
+        "giveaway",
+        "/launch(ing|ed)?/",
+        { "text": "sale", "enabled": false }
+      ]
+    },
+    {
+      "handle": "another_account",
+      "enabled": true,
+      "keywords": ["keyword"],
+      "wholeWord": false,
+      "pollIntervalSec": 60
+    }
+  ],
+  "list": {
+    "id": "1234567890123456789",
+    "pollIntervalSec": 45,
+    "defaultKeywords": ["keyword"],
+    "defaultWholeWord": false
+  }
+}

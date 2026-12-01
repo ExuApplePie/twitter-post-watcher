@@ -1,0 +1,18 @@
+services:
+  notifier:
+    build: .
+    user: "${UID:-1000}:${GID:-1000}"
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./data:/data
+    mem_limit: 128m
+
+  # Optional: fully self-hosted push instead of ntfy.sh. Then set NTFY_URL=http://ntfy
+  # (and expose it to your phone, e.g. via Tailscale or a reverse proxy).
+  # ntfy:
+  #   image: binwiederhier/ntfy
+  #   command: serve
+  #   restart: unless-stopped
+  #   ports: ["8080:80"]
