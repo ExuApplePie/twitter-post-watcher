@@ -14,6 +14,8 @@ export interface TweetSource {
 }
 
 export class AuthError extends Error {}
+/** Cloudflare (not X) refused the request: an IP or client-fingerprint block, not bad cookies. */
+export class BlockedError extends Error {}
 export class RateLimitError extends Error {
   constructor(message: string, public retryAfterMs: number) {
     super(message);

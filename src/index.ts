@@ -4,7 +4,7 @@ import { State, idGt } from "./state.js";
 import { discordTweet, discordText } from "./notify/discord.js";
 import { ntfySend } from "./notify/ntfy.js";
 import { XGraphQLSource } from "./sources/x-graphql.js";
-import { AuthError, RateLimitError, type Tweet } from "./types.js";
+import { AuthError, BlockedError, RateLimitError, type Tweet } from "./types.js";
 import { Health } from "./health.js";
 import { startWeb } from "./web.js";
 
@@ -53,6 +53,7 @@ function makeReporter(env: Env, label: string, threshold: number) {
       }
       if (isAuth) return 30 * 60_000;
       if (e instanceof RateLimitError) return e.retryAfterMs;
+      if (e instanceof BlockedError) return 5 * 60_000;
       return 0;
     },
   };

@@ -1,4 +1,4 @@
-import { AuthError, RateLimitError, type Tweet, type TweetSource } from "../types.js";
+import { AuthError, BlockedError, RateLimitError, type Tweet, type TweetSource } from "../types.js";
 import type { State } from "../state.js";
 import {
   BEARER,
@@ -91,6 +91,12 @@ export class XGraphQLSource implements TweetSource {
       },
     });
     if (res.status === 401 || res.status === 403) {
+      const body = (await res.text()).slice(0, 4000);
+      if (/cloudflare|attention required/i.test(body) && !body.trimStart().startsWith("{")) {
+        throw new BlockedError(
+          `Cloudflare blocked the request to X (HTTP ${res.status} on ${op}). Your cookies are probably fine; this is an IP or client-fingerprint block. Check the logs; it may clear on its own.`,
+        );
+      }
       throw new AuthError(`X returned HTTP ${res.status} for ${op}: cookies expired or account locked?`);
     }
     if (res.status === 429) {
