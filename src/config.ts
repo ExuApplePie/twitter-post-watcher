@@ -32,7 +32,12 @@ export interface Env {
  * each account object may override any of them.
  */
 export function loadConfig(path = process.env.CONFIG_PATH ?? "config.json"): Config {
-  const raw = JSON.parse(readFileSync(path, "utf8"));
+  return parseConfig(JSON.parse(readFileSync(path, "utf8")));
+}
+
+/** Validates and normalizes a raw config object; throws on invalid input. */
+export function parseConfig(raw: any): Config {
+  if (!raw || typeof raw !== "object") throw new Error("config must be an object");
   const accounts: Account[] = (raw.accounts ?? []).map((a: any) => ({
     handle: String(a.handle).replace(/^@/, ""),
     enabled: a.enabled ?? true,

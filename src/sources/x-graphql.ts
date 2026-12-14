@@ -79,6 +79,13 @@ export class XGraphQLSource implements TweetSource {
         "x-twitter-auth-type": "OAuth2Session",
         "x-twitter-active-user": "yes",
         "x-twitter-client-language": "en",
+        accept: "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        referer: "https://x.com/",
+        origin: "https://x.com",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
         "user-agent":
           "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
       },

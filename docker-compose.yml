@@ -5,9 +5,14 @@ services:
     restart: unless-stopped
     env_file: .env
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config.json:/app/config.json
       - ./data:/data
     mem_limit: 128m
+    environment:
+      WEB_PORT: "8787"
+    # Config page. Bound to this machine only; use WEB_TOKEN in .env if you expose it further.
+    ports:
+      - "127.0.0.1:8787:8787"
 
   # Optional: fully self-hosted push instead of ntfy.sh. Then set NTFY_URL=http://ntfy
   # (and expose it to your phone, e.g. via Tailscale or a reverse proxy).

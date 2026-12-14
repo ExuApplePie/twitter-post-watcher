@@ -7,7 +7,7 @@ A small self-hosted worker that watches public X (Twitter) accounts and sends yo
 - Optional **list mode**: put the accounts in a private X List and the worker reads all of them in one request, so you can poll every ~45 seconds.
 - Catches up after downtime: it remembers the last post it handled for each account.
 - Tells you when something breaks (expired session, repeated failures, crash) and when it recovers.
-- Edit `config.json` while it runs: enable/disable accounts and keywords without a restart.
+- Edit accounts and keywords while it runs, from a small **web page** (`http://localhost:8787`) or by editing `config.json`. No restart or rebuild.
 
 > **Heads-up:** X has no free API for reading other people's posts. This project uses X's unofficial web GraphQL endpoints with a **throwaway account's** session cookies. That is against X's Terms of Service, the account may be rate-limited or locked, and the endpoints change from time to time. Never use your main account.
 
@@ -43,7 +43,11 @@ On first run the worker only records the latest post of each account; it does no
 | `list.pollIntervalSec` | List poll interval (min 20, default 45) |
 | `list.defaultKeywords` / `list.defaultWholeWord` | Rule for list members that have no entry in `accounts` |
 
-Changes to `config.json` apply on the next poll. Adding or removing the `list` block, or adding a brand-new account in per-account mode, needs `docker compose restart`.
+Changes to `config.json` apply on the next poll (new accounts in per-account mode within ~30 s). Adding or removing the `list` block needs `docker compose restart`.
+
+### Web config page
+
+Open `http://localhost:8787` to add/remove accounts and keywords, toggle them on or off, and change the match mode. Save writes `config.json` (validated first). The port is published on `127.0.0.1` only. To reach it from another device, change the port mapping in `docker-compose.yml` and set `WEB_TOKEN` in `.env` (the page then asks for it). There is no HTTPS, so put it behind a VPN such as Tailscale rather than the open internet. Remove `WEB_PORT` from the compose file to disable it. Saving rewrites `config.json` as pretty-printed JSON.
 
 ### List mode
 
@@ -80,7 +84,7 @@ npm run build     # tsc -> dist/
 node --env-file=.env --import tsx src/index.ts   # run from source (needs .env and config.json)
 ```
 
-Layout: `src/sources/` (X GraphQL client and parser), `src/matcher.ts`, `src/state.ts` (last-seen IDs in `data/state.json`), `src/notify/` (Discord, ntfy), `src/health.ts` (alert timing), `src/index.ts` (poll loops).
+Layout: `src/sources/` (X GraphQL client and parser), `src/matcher.ts`, `src/state.ts` (last-seen IDs in `data/state.json`), `src/notify/` (Discord, ntfy), `src/health.ts` (alert timing), `src/web.ts` (config page), `src/index.ts` (poll loops).
 
 ## License
 

@@ -6,6 +6,7 @@ import { ntfySend } from "./notify/ntfy.js";
 import { XGraphQLSource } from "./sources/x-graphql.js";
 import { AuthError, RateLimitError, type Tweet } from "./types.js";
 import { Health } from "./health.js";
+import { startWeb } from "./web.js";
 
 const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -142,6 +143,10 @@ async function main() {
     return;
   }
 
+  if (process.env.WEB_PORT) {
+    startWeb(Number(process.env.WEB_PORT), process.env.CONFIG_PATH ?? "config.json", process.env.WEB_TOKEN || undefined, log);
+  }
+
   const state = new State(env.dataDir);
   const src = new XGraphQLSource(env.authToken, env.ct0, state);
   let stopping = false;
@@ -199,7 +204,22 @@ async function main() {
     return;
   }
 
-  await Promise.all(cfg.accounts.map((a, i) => watch(a, i * 5000)));
+  // Pick up accounts added to config.json (e.g. from the web page) without a restart.
+  const started = new Set<string>();
+  while (!stopping) {
+    try {
+      let i = 0;
+      for (const a of loadConfig().accounts) {
+        const key = a.handle.toLowerCase();
+        if (started.has(key)) continue;
+        started.add(key);
+        void watch(a, i++ * 5000);
+      }
+    } catch (e: any) {
+      log("config reload error:", e.message);
+    }
+    await sleep(30_000);
+  }
 }
 
 async function fatal(err: unknown) {
