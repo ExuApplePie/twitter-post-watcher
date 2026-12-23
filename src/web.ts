@@ -60,7 +60,8 @@ export function startWeb(port: number, configPath: string, token: string | undef
     });
   });
   server.on("error", (e) => log("web server error:", e.message));
-  server.listen(port, "0.0.0.0", () => log(`config page listening on :${port}${token ? " (token required)" : " (no token)"}`));
+  const host = process.env.WEB_HOST || "0.0.0.0";
+  server.listen(port, host, () => log(`config page listening on :${port}${token ? " (token required)" : " (no token)"}`));
 }
 
 const PAGE = `<!doctype html>
